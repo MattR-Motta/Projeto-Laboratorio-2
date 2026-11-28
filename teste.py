@@ -80,5 +80,44 @@ class Matricula:
             f"[MATRÍCULA #{self._id}] Data: {self._mes_matricula:02d}/{self._ano_matricula:04d} | "
             f"Aluno: {self._aluno.nome} (Cód. {self._aluno.codigo}, {idade} anos) | "
             f"Curso: {self._curso.titulo} | Valor Final: R$ {valor_final:.2f}"
-        )
+        )       
 
+class Coordenador(Funcionario):
+    def __init__(self, nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
+                 matricula, setor, cargo, nivel, formacao, disciplina, area):
+
+        super().__init__(nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
+                         matricula, setor, cargo, nivel, formacao, disciplina)
+
+        self.area = area
+
+    def cadastrarCoordenadorProf(self):
+        self.cadastrarProfessor()
+        self.area = input("Digite a área de coordenação: ")
+
+    def exibirCoordenadorProf(self):
+        self.exibirProfessor()
+        print("Área: ", self.area)
+
+    def calcularPlusSalario(self, salarioBruto):
+        return salarioBruto * 0.15
+
+class CoordenadorAdm(Funcionario):
+    def __init__(self, nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
+                 matricula, setor, cargo, nivel, area):
+
+        super().__init__(nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
+                         matricula, setor, cargo, nivel)
+
+        self.area = area
+
+    def cadastrarCoordenadorAdm(self):
+        self.cadastrarFuncionario()
+        self.area = input("Digite a área administrativa: ")
+
+    def exibirCoordenadorAdm(self):
+        self.exibirFuncionario()
+        print("Área: ", self.area)
+
+    def calcularPlusSalario(self, salarioBruto):
+        return salarioBruto * 0.135
