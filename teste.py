@@ -51,6 +51,30 @@ class Funcionario(Pessoa):
         print("Cargo: ",self.cargo)
         print("Nível: ",self.nivel)       
 
+class Aluno(Pessoa):
+    def __init__(self,nome,rg,cpf,anoNasc,mesNasc,diaNasc,sexo,codigo,interesse,desconto):
+        super().__init__(nome,rg,cpf,anoNasc,mesNasc,diaNasc,sexo)
+        self.codigo = codigo
+        self.interesse = interesse
+        self.desconto = desconto
+
+    def cadastrar(self):
+        super().cadastrar()
+
+    def exibir(self):
+        super().exibir()
+
+    def cadastrarAluno(self):
+        self.cadastrar()
+        self.codigo = int(input("Digite o código do aluno: "))
+        self.interesse = input("Digite o seu interesse: ")
+        self.desconto = float(input("Digite o desconto do aluno (%): "))
+
+    def exibirAluno(self):
+        self.exibir()
+        print("Código: ",self.codigo)
+        print("Interesse: ",self.interesse)
+        print("Desconto: ",self.desconto)
 
 class Matricula:
     def __init__(self, id_matricula: int, mes_matricula: int, ano_matricula: int, aluno: "Aluno | None" = None, curso: "Curso | None" = None,):
