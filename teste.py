@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 class Pessoa(ABC):
-    def __init__(self,nome,rg,cpf,anoNasc,mesNasc,diaNasc,sexo):
+    def __init__(self,nome:str,rg:str,cpf:str,anoNasc:int,mesNasc:int,diaNasc:int,sexo:str):
         self.nome = nome
         self.rg = rg
         self.cpf = cpf
@@ -10,7 +10,7 @@ class Pessoa(ABC):
         self.sexo = sexo
 
     @abstractmethod
-    def cadastrar(self):
+    def cadastrar(self) -> None:
         self.nome = input("Digite seu nome: ")
         self.rg = input("Digite seu RG: ")
         self.cpf = input("Digite seu CPF: ")
@@ -20,7 +20,7 @@ class Pessoa(ABC):
         self.sexo = input("Digite seu sexo: ")
 
     @abstractmethod
-    def exibir(self):
+    def exibir(self) -> None:
         print("Nome: ",self.nome)
         print("RG: ",self.rg)
         print("CPF: ",self.cpf)
@@ -30,29 +30,30 @@ class Pessoa(ABC):
         print("Sexo: ",self.sexo)
         
 class Funcionario(Pessoa):
-    def __init__(self,nome,rg,cpf,anoNasc,mesNasc,diaNasc,sexo,matricula,setor,cargo,nivel):
+    def __init__(self,nome:str,rg:str,cpf:str,anoNasc:int,mesNasc:int,diaNasc:int,sexo:str,codFunc:int,setor:str,cargo:str,nivel:str):
         super().__init__(nome,rg,cpf,anoNasc,mesNasc,diaNasc,sexo)
-        self.matricula = matricula
+        self.codFunc = codFunc
         self.setor = setor
         self.cargo = cargo
         self.nivel = nivel
+        self.salario = 0
 
-    def cadastrarFuncionario(self):
+    def cadastrarFuncionario(self) -> None:
         self.cadastrar()
-        self.matricula = int(input("Digite seu número de matrícula de funcionário: "))
+        self.codFunc = int(input("Digite seu código de funcionário: "))
         self.setor = input("Digite o setor que vocÊ trabalha: ")
         self.cargo = input("Digite o nome do cargo que você ocupa: ")
-        self.nivel = int(input("Digite o seu nível: "))
+        self.nivel = int(input("Digite o seu nível(I,II ou III): "))
 
-    def exibirFuncionario(self):
+    def exibirFuncionario(self) -> None:
         self.exibir()
-        print("Matrícula: ",self.matricula)
+        print("Código: ",self.codFunc)
         print("Setor: ",self.setor)
         print("Cargo: ",self.cargo)
         print("Nível: ",self.nivel)       
 
 class Aluno(Pessoa):
-    def __init__(self,nome,rg,cpf,anoNasc,mesNasc,diaNasc,sexo,codigo,interesse,desconto):
+    def __init__(self,nome:str,rg:str,cpf:str,anoNasc:int,mesNasc:int,diaNasc:int,sexo:str,codigo:int,interesse:str,desconto:float):
         super().__init__(nome,rg,cpf,anoNasc,mesNasc,diaNasc,sexo)
         self.codigo = codigo
         self.interesse = interesse
@@ -64,21 +65,90 @@ class Aluno(Pessoa):
     def exibir(self):
         super().exibir()
 
-    def cadastrarAluno(self):
+    def cadastrarAluno(self) -> None:
         self.cadastrar()
         self.codigo = int(input("Digite o código do aluno: "))
         self.interesse = input("Digite o seu interesse: ")
         self.desconto = float(input("Digite o desconto do aluno (%): "))
 
-    def exibirAluno(self):
+    def exibirAluno(self) -> None:
         self.exibir()
         print("Código: ",self.codigo)
         print("Interesse: ",self.interesse)
         print("Desconto: ",self.desconto)
 
-class Matricula:
-    def __init__(self, id_matricula: int, mes_matricula: int, ano_matricula: int, aluno: "Aluno | None" = None, curso: "Curso | None" = None,):
+class Salario:
+    def __init__(self, inss, irrf, funcionario:"Funcionario | None" = None):
+        self.salarioBruto = 0
+        self.inss = inss
+        self.irrf = irrf
+        self.planoSaude = 175.00
+        self.salarioLiquido = 0
+        self.funcionario = funcionario
 
+    def calcularSalario(self) -> float:
+        self.inss = input("Qual a taxa do INSS: ")
+        self.irrf = input("Qual a taxa do IRRF: ")
+        if self._funcionario.nivel == "I":
+            self.salarioBruto = 4530.00
+            self.salarioLiquido = self.salarioBruto - self.inss - self.irrf - self.planoSaude
+        elif self._funcionario.nivel == "II":
+            self.salarioBruto = 5325.50
+            self.salarioLiquido = self.salarioBruto - self.inss - self.irrf - self.planoSaude
+        elif self._funcionario.nivel == "III":
+            self.salarioBruto = 8568.43
+            self.salarioLiquido = self.salarioBruto - self.inss - self.irrf - self.planoSaude
+        else:
+            return "Nível Inválido, Ocorreu um erri no sistema"
+        return self.salarioLiquido
+
+class Professor(Funcionario):
+    def __init__(self, nome:str, rg:str, cpf:str, anoNasc:int, mesNasc:int, diaNasc:int, sexo:str,
+                 codFunc:str, setor:str, cargo:str, formacao:str, nivel:str, disciplina:str):
+        super().__init__(nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
+                         codFunc, setor, cargo, nivel)
+        self.formacao = formacao
+        self.disciplina = disciplina
+        self.salario = Salario.calcularSalario()
+
+    def cadastrarProfessor(self) -> None:
+        self.cadastrarFuncionario()
+        self.formacao = input("Digite sua formação: ")
+        self.disciplina = input("Digite a disciplina: ")
+
+    def exibirProfessor(self) -> None:
+        self.exibirFuncionario()
+        print("Formação: ", self.formacao)
+        print("Disciplina: ", self.disciplina)
+        print("Salário: R$",self.salario)
+
+class Curso:
+    def __init__(self,titulo:str,descricao:str,sala:str,professor:"Professor | None" = None):
+        self.titulo = titulo
+        self.descricao = descricao
+        self.valor = 865.23
+        self.sala = sala
+        self.professor = professor
+
+    def cadastrarCurso(self) -> None:
+        self.titulo = input("Digite o título do curso: ")
+        self.descricao = input("Digite a descrição do curso: ")
+        self.sala = input("Digite a sala do curso: ")
+
+    def exibirCurso(self) -> None:
+        print("Título do curso: ",self.titulo)
+        print("Descrição do curso: ",self.descricao)
+        print("Valor do curso: R$",self.valor)
+        print("Sala do curso: ",self.sala)
+
+    def calcularNumMinAluno(self) -> int:
+        quantAlunosMin = self._professor.salario // self.valor
+        return quantAlunosMin
+        
+
+
+class Matricula:
+    def __init__(self, id_matricula: int, mes_matricula: int, ano_matricula: int, aluno: "Aluno | None" = None, curso: "Curso | None" = None):
         self.id_matricula = id_matricula
         self.mes_matricula = mes_matricula
         self.ano_matricula = ano_matricula
@@ -107,41 +177,94 @@ class Matricula:
         )       
 
 class Coordenador(Funcionario):
-    def __init__(self, nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
-                 matricula, setor, cargo, nivel, formacao, disciplina, area):
-
+    def __init__(self, nome:str, rg:str, cpf:str, anoNasc:int, mesNasc:int, diaNasc:int, sexo:str,
+                 codFunc:str, setor:str, cargo:str, nivel:str, area:str, professor: "Professor | None" = None):
         super().__init__(nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
-                         matricula, setor, cargo, nivel, formacao, disciplina)
-
+                         codFunc, setor, cargo, nivel)
         self.area = area
+        self.plusSalario = 0
+        self.professor = professor
 
-    def cadastrarCoordenadorProf(self):
-        self.cadastrarProfessor()
+    def cadastrarCoordenadorProf(self) -> None:
+        Professor.cadastrarProfessor()
         self.area = input("Digite a área de coordenação: ")
 
-    def exibirCoordenadorProf(self):
-        self.exibirProfessor()
+    def exibirCoordenadorProf(self) -> None:
+        Professor.exibirProfessor()
         print("Área: ", self.area)
 
-    def calcularPlusSalario(self, salarioBruto):
-        return salarioBruto * 0.15
+    def calcularPlusSalario(self) -> float:
+        self.plusSalario = self._professor.salario * 1.15
+        return self.plusSalario
 
 class CoordenadorAdm(Funcionario):
-    def __init__(self, nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
-                 matricula, setor, cargo, nivel, area):
-
+    def __init__(self, nome:str, rg:str, cpf:str, anoNasc:int, mesNasc:int, diaNasc:int, sexo:str,
+                 codFunc:str, setor:str, cargo:str, nivel:str, area:str, professor:"Professor | None" = None):
         super().__init__(nome, rg, cpf, anoNasc, mesNasc, diaNasc, sexo,
-                         matricula, setor, cargo, nivel)
-
+                         codFunc, setor, cargo, nivel)
         self.area = area
+        self.plusSalario = 0
+        self.professor = professor
 
-    def cadastrarCoordenadorAdm(self):
+    def cadastrarCoordenadorAdm(self) -> None:
         self.cadastrarFuncionario()
         self.area = input("Digite a área administrativa: ")
 
-    def exibirCoordenadorAdm(self):
+    def exibirCoordenadorAdm(self) -> None:
         self.exibirFuncionario()
         print("Área: ", self.area)
 
-    def calcularPlusSalario(self, salarioBruto):
-        return salarioBruto * 0.135
+    def calcularPlusSalario(self) -> float:
+        self.plusSalario = self._professor.salario * 1.135
+        return self.plusSalario
+
+while True:
+    print("Faculdade Saber Supremo \n")
+    print("1-Pessoa")
+    print("2-Funcionário")
+    print("3-Aluno")
+    print("4-Salário")
+    print("5-Professor")
+    print("6-Curso")
+    print("7-Matrícula")
+    print("8-Coordenador")
+    print("9-Coordenador Administrativo")
+    print("0-SAIR")
+    opcao = int(input("Escolha uma opção: "))
+    try:
+        if opcao == 0:
+            break
+        elif opcao == 1:
+            Pessoa.cadastrar()
+            Pessoa.exibir()
+        elif opcao == 2:
+            Funcionario.cadastrarFuncionario()
+            Funcionario.exibirFuncionario()
+        elif opcao == 3:
+            Aluno.cadastrarAluno()
+            Aluno.exibirAluno()
+        elif opcao == 4:
+            Salario.calcularSalario()
+        elif opcao == 5:
+            Professor.cadastrarProfessor()
+            Professor.exibirProfessor()
+        elif opcao == 6:
+            Curso.cadastrarCurso()
+            Curso.exibirCurso()
+            Curso.calcularNumMinAluno()
+        elif opcao == 7:
+            Matricula.matricular()
+        elif opcao == 8:
+            Coordenador.cadastrarCoordenadorProf()
+            Coordenador.exibirCoordenadorProf()
+            Coordenador.calcularPlusSalario()
+        elif opcao == 9:
+            CoordenadorAdm.cadastrarCoordenadorAdm()
+            CoordenadorAdm.exibirCoordenadorAdm()
+            CoordenadorAdm.calcularPlusSalario()
+        else:
+            print("Opção Inválida!!!")
+    except ValueError:
+        print("As opções são só numeros, DIGITE UM NUMERO")
+    except Exception as erro:
+        print(f"Opa! Algo deu errado!\n{erro}\n")
